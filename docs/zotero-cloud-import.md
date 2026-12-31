@@ -61,7 +61,7 @@ deletions do not change a historical receipt. Retrying an old completed request
 does not replay collection/tag changes.
 
 Duplicate checks compare DOI (including Zotero Extra) and normalized URL, never
-title alone. They scan up to 2,000 top-level references because Zotero Web API
+title alone. They scan up to 5,000 top-level references because Zotero Web API
 quick search does not reliably cover these fields. The scan aborts if the
 library version changes or pagination is incomplete. Concurrent MCP imports
 with the same canonical identity share one reservation. Simultaneous imports

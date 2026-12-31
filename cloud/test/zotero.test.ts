@@ -261,18 +261,18 @@ test("HTTP 200 with per-item failure is not a successful import and does not lea
 });
 
 test("Incomplete, oversized or changing duplicate scans fail before a write", async () => {
-  for (const total of [201, 2001]) {
+  for (const total of [201, 5001]) {
     const { env, state } = fixture();
     state.total = total;
     state.drift = total === 201;
-    await assert.rejects(addArticle(env, input), /changed during|2,000/);
+    await assert.rejects(addArticle(env, input), /changed during|5,000/);
     assert.equal(state.writes, 0);
   }
 });
 
-test("Duplicate checking paginates instead of relying on Zotero quick search", async () => {
+test("Duplicate checking finds a match on page 50 without inserting another item", async () => {
   const { env, existing, items, state } = fixture();
-  for (let i = 0; i < 100; i++)
+  for (let i = 0; i < 4999; i++)
     items.set(`synthetic-${i}`, {
       key: "ZYXWVUTS",
       version: 1,
@@ -284,7 +284,7 @@ test("Duplicate checking paginates instead of relying on Zotero quick search", a
     });
   existing();
   assert.equal((await addArticle(env, input)).status, "already_exists");
-  assert.equal(state.scans, 2);
+  assert.equal(state.scans, 50);
   assert.equal(state.writes, 0);
 });
 
