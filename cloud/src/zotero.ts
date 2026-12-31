@@ -184,14 +184,14 @@ function matches(item: ZoteroItem, metadata: ArticleMetadata) {
 }
 
 // Zotero quick search does not reliably search DOI/URL fields. Scan explicit
-// fields, bounded to 2,000 references / 20 requests. Fail closed
+// fields, bounded to 5,000 references / 50 requests. Fail closed
 // for larger or concurrently changing libraries instead of claiming no match.
 async function findDuplicate(
   env: AppEnv,
   metadata: ArticleMetadata,
 ): Promise<ZoteroItem | null> {
   let version: string | null = null;
-  for (let start = 0; start < 2000; start += 100) {
+  for (let start = 0; start < 5000; start += 100) {
     const response = await api(
       env,
       `/items/top?format=json&limit=100&start=${start}&sort=dateAdded&direction=asc`,
@@ -210,13 +210,13 @@ async function findDuplicate(
     if (
       !response.headers.has("Total-Results") ||
       !Number.isSafeInteger(total) ||
-      total > 2000
+      total > 5000
     ) {
       await response.body?.cancel();
       throw new HttpError(
         409,
         "zotero_library_limit",
-        "Safe duplicate checks currently support up to 2,000 top-level Zotero items. No new reference was created.",
+        "Safe duplicate checks currently support up to 5,000 top-level Zotero items. No new reference was created.",
       );
     }
     const items = z.array(itemSchema).parse(await readJson(response));
